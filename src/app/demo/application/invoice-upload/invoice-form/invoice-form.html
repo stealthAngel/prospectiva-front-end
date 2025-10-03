@@ -1,0 +1,44 @@
+<h2 mat-dialog-title>Cargar Nueva Factura</h2>
+<mat-dialog-content>
+  <form [formGroup]="invoiceForm" class="invoice-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Razón Social</mat-label>
+      <mat-select formControlName="razonSocial" required>
+        @for(razon of razonesSociales; track razon) {
+        <mat-option [value]="razon.value">{{razon.viewValue}}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="file-upload-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Factura (XML)</mat-label>
+        <input matInput [value]="invoiceForm.get('facturaXml')?.value" readonly (click)="fileInputXml.click()">
+        <button mat-icon-button matSuffix (click)="fileInputXml.click()">
+          <mat-icon>attach_file</mat-icon>
+        </button>
+        <input type="file" #fileInputXml (change)="onFileSelected($event, 'xml')" accept=".xml" style="display: none;">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Factura (PDF)</mat-label>
+        <input matInput [value]="invoiceForm.get('facturaPdf')?.value" readonly (click)="fileInputPdf.click()">
+        <button mat-icon-button matSuffix (click)="fileInputPdf.click()">
+          <mat-icon>attach_file</mat-icon>
+        </button>
+        <input type="file" #fileInputPdf (change)="onFileSelected($event, 'pdf')" accept=".pdf" style="display: none;">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Otros Documentos (PDF)</mat-label>
+        <input matInput [value]="invoiceForm.get('otrosDocumentos')?.value" readonly (click)="fileInputOthers.click()">
+        <button mat-icon-button matSuffix (click)="fileInputOthers.click()">
+          <mat-icon>attach_file</mat-icon>
+        </button>
+        <input type="file" #fileInputOthers (change)="onFileSelected($event, 'others')" accept=".pdf" multiple style="display: none;">
+      </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Cancelar</button>
+  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="!invoiceForm.valid">Cargar</button>
+</mat-dialog-actions>
