@@ -1,7 +1,8 @@
 // Angular import
 import { Component, OnInit, inject, output } from '@angular/core';
 import { CommonModule, Location, LocationStrategy } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs';
 
 // project import
 import { NavigationItem, NavigationItems } from '../navigation';
@@ -21,6 +22,7 @@ import { NgScrollbarModule } from 'ngx-scrollbar';
 export class NavContentComponent implements OnInit {
   private location = inject(Location);
   private locationStrategy = inject(LocationStrategy);
+  private router = inject(Router);
 
   // public props
   NavCollapsedMob = output();
@@ -44,9 +46,21 @@ export class NavContentComponent implements OnInit {
     if (this.windowWidth < 1025) {
       (document.querySelector('.coded-navbar') as HTMLDivElement).classList.add('menupos-static');
     }
+
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.updateActiveLinks();
+    });
+
+    this.updateActiveLinks(); // Also run on initial load
   }
 
-  fireOutClick() {
+  updateActiveLinks() {
+    // Close all open menus
+    const triggerElements = document.querySelectorAll('.coded-trigger');
+    triggerElements.forEach(el => el.classList.remove('coded-trigger'));
+
     let current_url = this.location.path();
     const baseHref = this.locationStrategy.getBaseHref();
     if (baseHref) {
@@ -57,22 +71,33 @@ export class NavContentComponent implements OnInit {
     if (ele !== null && ele !== undefined) {
       const parent = ele.parentElement;
       const up_parent = parent?.parentElement?.parentElement;
-      const last_parent = up_parent?.parentElement;
+      const pre_parent = up_parent?.parentElement;
+      const last_parent = up_parent?.parentElement?.parentElement?.parentElement?.parentElement;
       if (parent?.classList.contains('coded-hasmenu')) {
         parent.classList.add('coded-trigger');
         parent.classList.add('active');
       } else if (up_parent?.classList.contains('coded-hasmenu')) {
         up_parent.classList.add('coded-trigger');
         up_parent.classList.add('active');
-      } else if (last_parent?.classList.contains('coded-hasmenu')) {
+      } else if (pre_parent?.classList.contains('coded-hasmenu')) {
+        pre_parent.classList.add('coded-trigger');
+        pre_parent.classList.add('active');
+      }
+
+      if (last_parent?.classList.contains('coded-hasmenu')) {
         last_parent.classList.add('coded-trigger');
+        if (pre_parent?.classList.contains('coded-hasmenu')) {
+          pre_parent.classList.add('coded-trigger');
+        }
+      }
+      if (last_parent) {
         last_parent.classList.add('active');
       }
     }
   }
 
   navMob() {
-    if (this.windowWidth < 1025 && document.querySelector('app-navigation.coded-navbar').classList.contains('mob-open')) {
+    if (this.windowWidth < 1025 && document.querySelector('app-navigation.coded-navbar')?.classList.contains('mob-open')) {
       this.NavCollapsedMob.emit();
     }
   }

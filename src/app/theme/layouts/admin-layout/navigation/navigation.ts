@@ -101,5 +101,21 @@ export const NavigationItems: NavigationItem[] = [
         icon: 'task_alt',
       }
     ]
+  },
+  {
+    id: 'sesion',
+    title: 'Sesión',
+    type: 'group',
+    icon: 'group',
+    children: [
+      {
+        id: 'login',
+        title: 'Iniciar Sesión',
+        type: 'item',
+        url: '/login',
+        icon: 'login',
+        classes: 'nav-item'
+      }
+    ]
   }
 ];
